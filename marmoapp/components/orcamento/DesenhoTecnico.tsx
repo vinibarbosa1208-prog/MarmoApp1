@@ -90,6 +90,7 @@ function notasLaterais(dimMap: Record<string, number>, acabs: Record<string, str
 const NOME_LATERAL: Record<string, string> = {
   frente: 'Frente', fundo: 'Fundo', esquerda: 'Esquerda', direita: 'Direita',
   frente_seg1: 'Frente seg.1', frente_seg2: 'Frente seg.2', frente_seg3: 'Frente seg.3',
+  fundo_seg2: 'Fundo seg.2',
 }
 
 // ── Retângulo simples (bancada, lavatório, pia retangular) ───────────────────
@@ -242,25 +243,31 @@ function DesenhoEscada({ largura, numDegraus, larguraPiso, alturaEspelho }: { la
 
 // ── Pia em L ──────────────────────────────────────────────────────────────────
 
-function DesenhoPiaL({ seg1c, seg1p, seg2c, seg2p }: { seg1c: number; seg1p: number; seg2c: number; seg2p: number }) {
+// Dois tampos: o 1 encosta na parede do fundo; o 2 sai do canto direito para a
+// frente. "Comprimento" é sempre o lado longo de cada tampo.
+function DesenhoPiaL({ seg1c, seg1p, seg2c, seg2p, notas }: { seg1c: number; seg1p: number; seg2c: number; seg2p: number; notas: string[] }) {
   if (!seg1c || !seg1p || !seg2c || !seg2p) return null
-  const wTotal = seg1c, hTotal = seg1p + seg2p
-  const boxW = 220, boxH = 160
+  const wTotal = Math.max(seg1c, seg2p), hTotal = seg1p + seg2c
+  const boxW = 220, boxH = 180
   const scale = Math.min(boxW / wTotal, boxH / hTotal)
-  const marginL = 40, marginT = 24
-  const x0 = marginL, y0 = marginT
-  const s1c = seg1c * scale, s1p = seg1p * scale, s2c = seg2c * scale, s2p = seg2p * scale
-  const viewW = s1c + marginL + 16
-  const viewH = s1p + s2p + marginT + 16
-  const d = `M ${x0} ${y0} L ${x0 + s1c} ${y0} L ${x0 + s1c} ${y0 + s1p + s2p} L ${x0 + s1c - s2c} ${y0 + s1p + s2p} L ${x0 + s1c - s2c} ${y0 + s1p} L ${x0} ${y0 + s1p} Z`
+  const marginL = 40, marginT = 24, marginR = 40, marginB = 16
+  const w = wTotal * scale, s1c = seg1c * scale, s1p = seg1p * scale, s2c = seg2c * scale, s2p = seg2p * scale
+  const xD = marginL + w, y0 = marginT, yJ = y0 + s1p
   return (
-    <svg viewBox={`0 0 ${viewW} ${viewH}`} width="100%" style={{ maxWidth: 340 }} xmlns="http://www.w3.org/2000/svg">
-      <path d={d} fill={FILL} stroke={STROKE} strokeWidth="2" strokeLinejoin="miter" />
-      <DimH x1={x0} x2={x0 + s1c} y={y0 - 8} label={`seg1 ${fmtM(seg1c)}`} />
-      <DimV y1={y0} y2={y0 + s1p} x={x0 - 8} label={fmtM(seg1p)} />
-      <DimV y1={y0 + s1p} y2={y0 + s1p + s2p} x={x0 + s1c - s2c - 8} label={`seg2 ${fmtM(seg2p)}`} />
-      <DimH x1={x0 + s1c - s2c} x2={x0 + s1c} y={y0 + s1p + s2p + 16} label={fmtM(seg2c)} />
-    </svg>
+    <div>
+      <svg viewBox={`0 0 ${w + marginL + marginR} ${s1p + s2c + marginT + marginB}`} width="100%" style={{ maxWidth: 340 }} xmlns="http://www.w3.org/2000/svg">
+        <rect x={xD - s1c} y={y0} width={s1c} height={s1p} fill={FILL} stroke={STROKE} strokeWidth="2" />
+        <rect x={xD - s2p} y={yJ} width={s2p} height={s2c} fill={FILL} stroke={STROKE} strokeWidth="2" />
+        <text x={xD - s1c + 8} y={y0 + s1p / 2 + 3} fontSize="9.5" fill={LABEL_COLOR}>tampo 1</text>
+        <text x={xD - s2p / 2} y={yJ + s2c / 2 + 3} textAnchor="middle" fontSize="9.5" fill={LABEL_COLOR}>tampo 2</text>
+        <DimH x1={xD - s1c} x2={xD} y={y0 - 8} label={fmtM(seg1c)} />
+        <DimV y1={y0} y2={yJ} x={xD - s1c - 8} label={fmtM(seg1p)} />
+        <DimV y1={yJ} y2={yJ + s2c} x={xD + 22} label={fmtM(seg2c)} />
+        <DimH x1={xD - s2p} x2={xD} y={yJ + s2c + 12} label="" />
+        <text x={xD - s2p - 6} y={yJ + s2c + 14} textAnchor="end" fontSize="9.5" fill={LABEL_COLOR}>{fmtM(seg2p)}</text>
+      </svg>
+      <Notas notas={notas} />
+    </div>
   )
 }
 
@@ -356,6 +363,12 @@ export default function DesenhoTecnico({ params }: { params: DesenhoTecnicoParam
         seg1p={(ex.seg1_profundidade as number) || 0}
         seg2c={(ex.seg2_comprimento as number) || 0}
         seg2p={(ex.seg2_profundidade as number) || 0}
+        notas={notasLaterais(
+          { frente_seg1: 1, frente_seg2: 1, fundo: 1, fundo_seg2: 1, esquerda: 1, direita: 1 },
+          {
+            esquerda: params.acabamento_esquerda || '', direita: params.acabamento_direita || '', fundo: params.acabamento_fundo || '',
+            fundo_seg2: (ex.acabamento_fundo_seg2 as string) || '',
+          }, ex, NOME_LATERAL)}
       />
     case 'pia_u':
       return <DesenhoPiaU

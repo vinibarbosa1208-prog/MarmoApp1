@@ -123,15 +123,16 @@ function montarResumo(item: ResumoPecaItem): Resumo | null {
         { label: 'Segmento 2', calc: `${d(seg2c)} × ${d(seg2p)}`, value: seg2c * seg2p },
       ],
       base: seg1c * seg1p + seg2c * seg2p,
-      dimMap: { esquerda: seg1p, direita: seg2p, frente_seg1: seg1c, frente_seg2: seg2c, fundo: seg1c },
+      dimMap: { esquerda: seg1p, direita: seg2p, frente_seg1: seg1c, frente_seg2: seg2c, fundo: seg1c, fundo_seg2: seg2c },
       acabs: {
         esquerda: item.acabamento_esquerda,
         direita: item.acabamento_direita,
         fundo: item.acabamento_fundo,
         frente_seg1: (ex.acabamento_frente_seg1 as string) || '',
         frente_seg2: (ex.acabamento_frente_seg2 as string) || '',
+        fundo_seg2: (ex.acabamento_fundo_seg2 as string) || '',
       },
-      latLabels: { esquerda: 'esq.', direita: 'dir.', fundo: 'fundo', frente_seg1: 'frente seg1', frente_seg2: 'frente seg2' },
+      latLabels: { esquerda: 'esq.', direita: 'dir.', fundo: 'fundo', frente_seg1: 'frente seg1', frente_seg2: 'frente seg2', fundo_seg2: 'fundo seg2' },
     }
   }
 
