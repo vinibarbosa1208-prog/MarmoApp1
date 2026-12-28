@@ -209,13 +209,14 @@ export function mlAcabamentoItem(item: ItemAcabamentoLinear): number {
       const seg1p = (ex.seg1_profundidade as number) || 0
       const seg2c = (ex.seg2_comprimento as number) || 0
       const seg2p = (ex.seg2_profundidade as number) || 0
-      dimMap = { esquerda: seg1p, direita: seg2p, frente_seg1: seg1c, frente_seg2: seg2c, fundo: seg1c }
+      dimMap = { esquerda: seg1p, direita: seg2p, frente_seg1: seg1c, frente_seg2: seg2c, fundo: seg1c, fundo_seg2: seg2c }
       acabs = {
         esquerda: item.acabamento_esquerda || '',
         direita: item.acabamento_direita || '',
         fundo: item.acabamento_fundo || '',
         frente_seg1: (ex.acabamento_frente_seg1 as string) || '',
         frente_seg2: (ex.acabamento_frente_seg2 as string) || '',
+        fundo_seg2: (ex.acabamento_fundo_seg2 as string) || '',
       }
       break
     }

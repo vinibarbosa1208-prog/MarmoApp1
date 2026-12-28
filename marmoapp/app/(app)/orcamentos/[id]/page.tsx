@@ -4,12 +4,16 @@ import { Fragment, useState, useEffect, useCallback } from 'react'
 import { useRouter, useParams } from 'next/navigation'
 import FinanceiroPedido from '@/components/financeiro/FinanceiroPedido'
 import Link from 'next/link'
+import dynamic from 'next/dynamic'
 import { useApp } from '@/contexts/AppContext'
 import { supabase } from '@/lib/supabase'
 import { fmt, orcTotal, areaCortadaItens, mlAcabamentoItens, taxaMediaPorCargo } from '@/lib/utils'
 import type { OrcamentoItem } from '@/lib/types'
 import type { OrcamentoPDF, ItemPDF } from '@/lib/pdf/gerar-orcamento-pdf'
 import DesenhoTecnico from '@/components/orcamento/DesenhoTecnico'
+import { pecaDoItem } from '@/lib/projeto3d/pecas'
+
+const Projeto3D = dynamic(() => import('@/components/orcamento/Projeto3D'), { ssr: false })
 
 const STATUS_LABEL: Record<string, string> = {
   rascunho: 'Rascunho', enviado: 'Enviado', aprovado: 'Aprovado', recusado: 'Recusado',
@@ -52,6 +56,9 @@ export default function VerOrcamentoPage() {
   const [generatingPdf, setGeneratingPdf] = useState(false)
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  // Projeto em 3D aberto: '' = começa pela peça principal; id = começa por aquele item
+  const [projeto3D, setProjeto3D] = useState<string | null>(null)
+  const fecharProjeto3D = useCallback(() => setProjeto3D(null), [])
   // Abas do pedido. ?aba=financeiro abre direto o financeiro; &definir=1 (vindo de uma
   // aprovação) já abre o campo de formas de pagamento.
   const [aba, setAba] = useState<'pedido' | 'financeiro'>('pedido')
@@ -280,6 +287,9 @@ export default function VerOrcamentoPage() {
           </div>
         </div>
       )}
+      {projeto3D !== null && (
+        <Projeto3D itens={itens} titulo={cliente?.nome ? `Projeto de ${cliente.nome}` : 'Projeto em 3D'} itemInicial={projeto3D || undefined} onClose={fecharProjeto3D} />
+      )}
       <div className="page-header">
         <div>
           <h1 className="page-title">{orcNumStr}</h1>
@@ -293,6 +303,9 @@ export default function VerOrcamentoPage() {
             onClick={() => setShowDeleteModal(true)}
             style={{ color: 'var(--red)', borderColor: 'var(--red)' }}
           >🗑️ Excluir</button>
+          {itens.some(i => pecaDoItem(i)) && (
+            <button className="btn btn-outline" onClick={() => setProjeto3D('')}>🧊 Ver em 3D</button>
+          )}
           <button className="btn btn-outline" onClick={visualizarPDF} disabled={busy}>
             {generatingPdf ? 'Gerando...' : '👁️ Ver PDF'}
           </button>
@@ -417,6 +430,9 @@ export default function VerOrcamentoPage() {
                                       acabamento_frente: item.acabamento_frente,
                                       acabamento_fundo: item.acabamento_fundo,
                                     }} />
+                                    {pecaDoItem(item) && (
+                                      <button className="btn btn-outline btn-sm" style={{ marginTop: 10 }} onClick={() => setProjeto3D(item.id || '')}>🧊 Ver esta peça em 3D</button>
+                                    )}
                                   </div>
                                 )}
                                 {temBreakdown && (

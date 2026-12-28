@@ -32,7 +32,7 @@ export function getLateraisDaPeca(tipo: string, dadosExtras?: Record<string, unk
     case 'pia_retangular':
       return ['esquerda', 'direita', 'frente', 'fundo']
     case 'pia_l':
-      return ['esquerda', 'direita', 'frente_seg1', 'frente_seg2', 'fundo']
+      return ['esquerda', 'direita', 'frente_seg1', 'frente_seg2', 'fundo', 'fundo_seg2']
     case 'pia_u':
       return ['esquerda', 'direita', 'frente_seg1', 'frente_seg2', 'frente_seg3', 'fundo']
     case 'lavatorio_extensao': {

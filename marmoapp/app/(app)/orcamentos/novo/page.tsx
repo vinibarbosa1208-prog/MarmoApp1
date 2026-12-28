@@ -165,6 +165,7 @@ function calcArea(item: ItemForm): number {
       frente_seg1: seg1c,
       frente_seg2: seg2c,
       fundo: seg1c,
+      fundo_seg2: seg2c,
     }
     const acabs: Record<string, string> = {
       esquerda: item.acabamento_esquerda,
@@ -172,6 +173,7 @@ function calcArea(item: ItemForm): number {
       fundo: item.acabamento_fundo,
       frente_seg1: (ex.acabamento_frente_seg1 as string) || '',
       frente_seg2: (ex.acabamento_frente_seg2 as string) || '',
+      fundo_seg2: (ex.acabamento_fundo_seg2 as string) || '',
     }
     let lateralExtras = 0
     for (const [lat, len] of Object.entries(dimMap)) {
