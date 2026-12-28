@@ -248,7 +248,7 @@ export default function Projeto3D({ itens, titulo, itemInicial, onClose }: Props
             <h3>Medidas</h3>
             {Object.entries(DIMENSOES[peca.tipo]).map(([k, D]) => {
               const f = D.un === 'm' ? 100 : 1
-              return <Medida key={chave + k} rotulo={D.rotulo} valor={peca.d[k] * f} min={D.min * f} max={D.max * f} un={D.un === '' ? 'un' : 'cm'} onChange={v => mudaDim(k, D.un === '' ? Math.round(v) : v / f)} />
+              return <Medida key={chave + k} rotulo={D.rotulo} valor={peca.d[k] * f} min={D.min * f} max={Math.max(D.max, atual.peca.d[k]) * f} un={D.un === '' ? 'un' : 'cm'} onChange={v => mudaDim(k, D.un === '' ? Math.round(v) : v / f)} />
             })}
             {movel && <Medida key={`${chave}altura`} rotulo="Altura do piso ao tampo" valor={peca.altura * 100} min={60} max={120} un="cm" onChange={v => muda({ altura: v / 100 })} />}
           </div>

@@ -79,8 +79,10 @@ export const temMovel = (t: TipoPeca3D) => t !== 'soleira' && t !== 'nicho' && t
 export const temCuba = (t: TipoPeca3D) => t.startsWith('pia') || t.startsWith('lav')
 export const ehTipo3D = (t?: string | null): t is TipoPeca3D => !!t && t in NOME_PECA
 
-// Alguns itens antigos têm centímetros digitados no campo de metros (ex.: largura 20).
-const emMetros = (v: number, max: number) => (v > max ? v / 100 : v)
+// Alguns itens antigos têm centímetros digitados no campo de metros (ex.: largura 20, saia 4).
+// Comprimento nunca é convertido: soleira de 9 a 23 m corridos é comum.
+const emMetros = (v: number, limite: number) => (v >= limite ? v / 100 : v)
+const EH_FUNDURA = (tipo: TipoPeca3D, k: string) => k.includes('profundidade') || (tipo === 'soleira' && k === 'largura') || (tipo === 'bancada_simples' && k === 'altura')
 
 /** Lê o item salvo. Devolve null quando o tipo não tem desenho ou falta medida. */
 export function pecaDoItem(item: OrcamentoItem): Peca3D | null {
@@ -90,7 +92,7 @@ export function pecaDoItem(item: OrcamentoItem): Peca3D | null {
   const d: Record<string, number> = {}
   for (const k of Object.keys(DIMENSOES[tipo])) {
     const daColuna = tipo === 'bancada_simples' || (tipo === 'escada' && k === 'largura')
-    const v = emMetros(Number(daColuna ? item[k as 'largura' | 'altura'] : ex[k]) || 0, DIMENSOES[tipo][k].un === 'm' ? DIMENSOES[tipo][k].max : Infinity)
+    const v = emMetros(Number(daColuna ? item[k as 'largura' | 'altura'] : ex[k]) || 0, EH_FUNDURA(tipo, k) ? 10 : Infinity)
     if (v <= 0 && k !== 'comp_extensao') return null
     d[k] = v
   }

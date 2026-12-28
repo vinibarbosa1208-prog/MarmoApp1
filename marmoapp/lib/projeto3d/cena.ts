@@ -348,6 +348,7 @@ export function criarCena(palco: HTMLElement, rotulos: HTMLElement, alturaRodape
     ctl.target.copy(alvo)
     ctl.minDistance = 0.35; ctl.maxDistance = dist * 1.8; ctl.maxPolarAngle = Math.PI / 2 - 0.02
     ctl.minAzimuthAngle = parede ? -1.45 : -Infinity; ctl.maxAzimuthAngle = parede ? 1.45 : Infinity
+    cam.far = Math.max(80, dist * 4)
     cam.updateProjectionMatrix()
     // A sombra acompanha o tamanho da peça (escadas podem ter vários metros).
     const raio = Math.max(3.2, b[0].distanceTo(b[1]) * 0.75), s = sol.shadow.camera
